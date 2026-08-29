@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Sky Jump Jat</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{overflow:hidden;background:#111;font-family:Arial}
+#game{
+ position:relative;width:100vw;height:100vh;overflow:hidden;
+ background:linear-gradient(#0b75c9 0%,#67c8f2 55%,#d9f5ff 100%);
+}
+#sun{
+ position:absolute;width:90px;height:90px;border-radius:50%;
+ background:#ffe36b;right:8%;top:8%;
+ box-shadow:0 0 35px #ffe36b;
+}
+.cloud{
+ position:absolute;width:150px;height:45px;background:white;
+ border-radius:50px;opacity:.75;
+}
+.cloud:before,.cloud:after{
+ content:"";position:absolute;background:white;border-radius:50%;
+}
+.cloud:before{width:65px;height:65px;left:25px;top:-35px}
+.cloud:after{width:75px;height:75px;right:20px;top:-40px}
+.c1{left:8%;top:18%}.c2{left:55%;top:30%}
+
+.mountain{
+ position:absolute;bottom:75px;width:0;height:0;
+ border-left:170px solid transparent;
+ border-right:170px solid transparent;
+ border-bottom:230px solid #416875;
+}
+.m1{left:-60px}.m2{left:28%}.m3{right:-80px}
+
+#ground{
+ position:absolute;bottom:0;width:100%;height:75px;
+ background:#287334;border-top:9px solid #61ad48;
+}
+
+#road{
+ position:absolute;bottom:75px;left:0;width:100%;height:25px;
+ background:#777;
+}
+
+#jat{
+ position:absolute;left:90px;bottom:100px;width:52px;height:75px;
+ background:linear-gradient(90deg,#151515,#3d3d3d);
+ border-radius:17px 17px 10px 10px;
+ z-index:10;
+ box-shadow:0 5px 10px #222;
+ transition:left .08s;
+}
+#jat:before{
+ content:"";position:absolute;width:39px;height:39px;
+ background:#b97855;border-radius:50%;left:6px;top:-32px;
+}
+#jat:after{
+ content:"";position:absolute;width:48px;height:11px;
+ background:#111;border-radius:50%;
+ left:2px;top:-31px;
+}
+
+.leg{
+ position:absolute;width:13px;height:30px;background:#171717;
+ bottom:-25px;border-radius:8px;
+}
+.leg1{left:8px}.leg2{right:8px}
+
+.enemy{
+ position:absolute;bottom:100px;width:50px;height:70px;
+ background:linear-gradient(90deg,#64151d,#bd2735);
+ border-radius:14px;z-index:8;
+ box-shadow:0 4px 8px #333;
+}
+.enemy:before{
+ content:"";position:absolute;width:31px;height:31px;
+ background:#925f49;border-radius:50%;left:9px;top:-27px;
+}
+.eye{
+ position:absolute;width:7px;height:7px;background:white;
+ border-radius:50%;top:10px;
+}
+.eye1{left:13px}.eye2{right:13px}
+
+.coin{
+ position:absolute;width:27px;height:27px;
+ border-radius:50%;background:#ffd21f;
+ border:4px solid #d89d00;z-index:7;
+ box-shadow:0 0 12px #ffd21f;
+ animation:spin 1s linear infinite;
+}
+@keyframes spin{
+ 0%{transform:rotateY(0)}
+ 100%{transform:rotateY(360deg)}
+}
+
+#finish{
+ position:absolute;right:35px;bottom:75px;
+ width:16px;height:170px;background:#222;z-index:7;
+}
+#flag{
+ position:absolute;top:0;left:16px;width:110px;height:55px;
+ background:white;border:3px solid #222;
+ text-align:center;padding-top:15px;font-weight:bold;
+}
+
+#hud{
+ position:absolute;top:15px;left:15px;color:white;
+ font-size:17px;font-weight:bold;text-shadow:2px 2px 4px #000;
+ z-index:30;
+}
+#healthBox{
+ width:190px;height:19px;background:#222;
+ border:2px solid white;margin:5px 0;
+}
+#health{
+ width:100%;height:100%;background:#24c943;
+ transition:width .2s;
+}
+#mission{
+ position:absolute;top:18px;left:50%;
+ transform:translateX(-50%);
+ color:white;font-size:20px;font-weight:bold;
+ text-shadow:2px 2px 4px #000;z-index:30;
+ text-align:center;
+}
+#controls{
+ position:absolute;bottom:10px;right:12px;
+ display:flex;gap:10px;z-index:40;
+}
+button{
+ width:100px;height:62px;border:2px solid white;
+ border-radius:16px;background:rgba(0,0,0,.65);
+ color:white;font-weight:bold;font-size:16px;
+}
+button:active{transform:scale(.93)}
+
+#message{
+ display:none;position:absolute;inset:0;
+ background:rgba(0,0,0,.78);z-index:100;
+ color:white;align-items:center;justify-content:center;
+ flex-direction:column;text-align:center;
+}
+#message h1{font-size:38px;margin-bottom:20px}
+#message button{width:150px}
+  #mobileControls {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  z-index: 9999;
+}
+
+#mobileControls button {
+  width: 85px;
+  height: 65px;
+  border: 2px solid white;
+  border-radius: 18px;
+  background: rgba(0,0,0,0.65);
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+#mobileControls button:active {
+  transform: scale(0.9);
+}
+</style>
+</head>
+
+<body>
+
+<div id="game">
+
+<div id="sun"></div>
+<div class="cloud c1"></div>
+<div class="cloud c2"></div>
+
+<div class="mountain m1"></div>
+<div class="mountain m2"></div>
+<div class="mountain m3"></div>
+
+<div id="mission">🎯 MISSION: REACH THE FLAG</div>
+
+<div id="hud">
+🧑 JAT<br>
+❤️ HEALTH
+<div id="healthBox"><div id="health"></div></div>
+🪙 COINS: <span id="coins">0</span><br>
+🏃 DISTANCE: <span id="distance">0</span>
+</div>
+
+<div id="jat">
+ <div class="leg leg1"></div>
+ <div class="leg leg2"></div>
+</div>
+
+<div class="enemy" id="enemy1">
+ <div class="eye eye1"></div>
+ <div class="eye eye2"></div>
+</div>
+
+<div class="enemy" id="enemy2">
+ <div class="eye eye1"></div>
+ <div class="eye eye2"></div>
+</div>
+
+<div class="coin" id="coin1"></div>
+<div class="coin" id="coin2"></div>
+<div class="coin" id="coin3"></div>
+
+<div id="finish"><div id="flag">FINISH 🏁</div></div>
+
+<div id="road"></div>
+<div id="ground"></div>
+
+<div id="controls">
+<button onclick="run()">RUN ▶</button>
+<button onclick="jump()">JUMP 🦘</button>
+</div>
+
+<div id="message">
+<h1 id="messageTitle"></h1>
+<button onclick="location.reload()">PLAY AGAIN</button>
+</div>
+
+</div>
+
+<script>
+
+const jat=document.getElementById("jat");
+
+let x=90;
+let height=0;
+let jumping=false;
+let health=100;
+let coins=0;
+let distance=0;
+let gameOver=false;
+
+const enemies=[
+ {el:document.getElementById("enemy1"),x:650},
+ {el:document.getElementById("enemy2"),x:1050}
+];
+
+const coinObjects=[
+ {el:document.getElementById("coin1"),x:400},
+ {el:document.getElementById("coin2"),x:760},
+ {el:document.getElementById("coin3"),x:1150}
+];
+
+function update(){
+
+ jat.style.left=x+"px";
+ jat.style.bottom=(100+height)+"px";
+
+ enemies.forEach(e=>{
+   e.el.style.left=e.x+"px";
+ });
+
+ coinObjects.forEach(c=>{
+   c.el.style.left=c.x+"px";
+ });
+
+}
+
+function run(){
+
+ if(gameOver)return;
+
+ x+=45;
+ distance+=5;
+
+ document.getElementById("distance").textContent=distance;
+
+ update();
+ collectCoins();
+ checkFinish();
+}
+
+function jump(){
+
+ if(jumping||gameOver)return;
+
+ jumping=true;
+
+ let up=setInterval(()=>{
+
+   height+=12;
+   update();
+
+   if(height>=180){
+
+     clearInterval(up);
+
+     let down=setInterval(()=>{
+
+       height-=12;
+
+       if(height<=0){
+         height=0;
+         clearInterval(down);
+         jumping=false;
+       }
+
+       update();
+
+     },25);
+   }
+
+ },25);
+}
+
+function collectCoins(){
+
+ coinObjects.forEach(c=>{
+
+   if(c.el.style.display==="none")return;
+
+   if(Math.abs(x-c.x)<55 && height<120){
+
+     c.el.style.display="none";
+     coins++;
+
+     document.getElementById("coins").textContent=coins;
+   }
+
+ });
+}
+
+function enemyMove(){
+
+ if(gameOver)return;
+
+ enemies.forEach(e=>{
+
+   e.x-=3;
+
+   if(e.x<x-80){
+     e.x=x+500+Math.random()*300;
+   }
+
+   if(Math.abs(e.x-x)<48 && height<70){
+
+     health-=1;
+
+     e.x+=120;
+
+     document.getElementById("health").style.width=health+"%";
+
+     if(health<=0){
+       finishGame("MISSION FAILED");
+     }
+   }
+
+ });
+
+ update();
+}
+
+function checkFinish(){
+
+ if(x>=window.innerWidth-120){
+   finishGame("MISSION COMPLETE! 🏆");
+ }
+}
+
+function finishGame(text){
+
+ gameOver=true;
+
+ document.getElementById("messageTitle").textContent=text;
+ document.getElementById("message").style.display="flex";
+}
+
+setInterval(enemyMove,50);
+
+update();
+
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.min.js"></script>
+<script src="game.js"></script>
+"mobileControls">
+  <button onclick="moveLeft()">◀</button>
+  <button onclick="jump3D()">JUMP</button>
+<button onclick="window.shootBlaster()">
+  FIRE ⚡
+</>
+  <button onclick="moveRight()">▶</button>
+</div>
+</body>
+</html>
